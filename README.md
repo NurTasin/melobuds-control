@@ -12,6 +12,29 @@ Protocol reverse-engineering notes are documented in [FINDINGS.md](FINDINGS.md) 
 - **`crates/melobuds-gui`** — `melobuds-gui` desktop app with Light/Dark theme switcher, battery cards, ANC/Transparency controls, EQ presets + custom 7-band EQ, feature toggles, and device rename.
 - **`tools/parse_btsnoop.py`** — Helper script for parsing Android `btsnoop_hci.log` captures.
 
+## Install (Linux)
+
+### One-line install from GitHub
+Replace `<owner>/<repo>` with your GitHub repository path:
+```bash
+curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/install.sh | bash
+```
+Options include `--from-source`, `--repo <owner>/<repo>`, `--ref <branch-or-tag>`, `--prefix <dir>` (default `~/.local`), and `--uninstall`.
+
+### Install from a local clone
+```bash
+./install.sh --local
+```
+
+This builds release binaries (`melobuds-gui` and `melobuds`), installs the app icon and desktop entry (`~/.local/share/applications/melobuds-control.desktop`), and refreshes desktop/icon caches so **MeloBuds Control** appears directly in your app drawer.
+
+### Uninstall
+```bash
+./uninstall.sh
+# or:
+./install.sh --uninstall
+```
+
 ## Quickstart
 
 ### Build & test

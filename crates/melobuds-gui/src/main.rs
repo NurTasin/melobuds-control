@@ -8,20 +8,26 @@ use iced::widget::{
     Space, button, column, container, pick_list, row, rule, scrollable, slider, svg, text,
     text_input, toggler,
 };
-use iced::{Alignment, Element, Length, Subscription, Task, Theme};
+use iced::{Alignment, Element, Length, Size, Subscription, Task, Theme, window};
 use melobuds_core::{AncGroup, DeviceState, EarbudsClient, ModelRegistry, ModelSpec};
 
 use theme::AppTheme;
 
 const EARBUD_LEFT_SVG: &[u8] = include_bytes!("../assets/earbud_left.svg");
 const EARBUD_RIGHT_SVG: &[u8] = include_bytes!("../assets/earbud_right.svg");
+const APP_ICON_RGBA: &[u8] = include_bytes!("../assets/icon_64.rgba");
 
 fn main() -> iced::Result {
+    let icon = window::icon::from_rgba(APP_ICON_RGBA.to_vec(), 64, 64).ok();
     iced::application(App::new, App::update, App::view)
         .title("MeloBuds Control")
         .theme(App::theme)
         .subscription(App::subscription)
-        .window_size((920.0, 820.0))
+        .window(window::Settings {
+            size: Size::new(920.0, 820.0),
+            icon,
+            ..Default::default()
+        })
         .run()
 }
 

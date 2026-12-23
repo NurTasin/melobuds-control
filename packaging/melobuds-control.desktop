@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=MeloBuds Control
+GenericName=Earbuds Controller
+Comment=Control ANC, Transparency, EQ, LDAC, and settings for QCY MeloBuds earbuds
+Exec=melobuds-gui
+TryExec=melobuds-gui
+Icon=melobuds-control
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=QCY;MeloBuds;HT08;Earbuds;Headphones;ANC;Transparency;EQ;LDAC;Bluetooth;
+StartupNotify=true
+StartupWMClass=melobuds-gui
