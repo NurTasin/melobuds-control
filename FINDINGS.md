@@ -8,12 +8,12 @@ This document consolidates every verified finding from our reverse-engineering s
 
 | Field | Value |
 |---|---|
-| Capture phone | Sony Xperia 10 V (`SOG11`, `SOG11_jp_kdi`), Android 15 (`68.2.A.3.123`) |
+| Capture phone | Sony Xperia 10 V, Android 15 |
 | Official companion app | `com.qcymall.googleearphonesetup` |
 | Earbuds model | QCY MeloBuds Pro (HT08) |
-| Classic BT (BR/EDR) MAC | `84:AC:60:BA:7C:BE` (CoD `0x248404`) |
-| BLE MAC | `C4:AC:60:BA:7C:BF` *(Classic MAC with first byte `+0x40`, last byte `+0x01`)* |
-| Initial Bluetooth name | `Tasin's Melobuds Pro` |
+| Classic BT (BR/EDR) MAC | `XX:XX:XX:XX:7C:BE` (CoD `0x248404`) |
+| BLE MAC | `XX:XX:XX:XX:7C:BF` *(Classic MAC with first byte `+0x40`, last byte `+0x01`)* |
+| Initial Bluetooth name | `QCY MeloBuds Pro` *(customizable via cmd `0x18`)* |
 | Chipset ID (cmd `0x19`) | `"WQ00"` (`57 51 30 30`, Wuqi chipset) |
 | Firmware version (char `0x0007`) | `02 00 06 02 00 06` (`2.0.6` L / `2.0.6` R) |
 | BLE Manufacturer IDs scanned by app | `0x521C` (`21020`), `0x522C` (`21036`, data prefix `47 7E`), `0x05D6` (`1494`) |
@@ -32,7 +32,7 @@ This document consolidates every verified finding from our reverse-engineering s
 
 ## 2. BLE GATT Layout
 
-Full service table discovered on `C4:AC:60:BA:7C:BF` (negotiated ATT MTU: `517`):
+Full service table discovered on the BLE control endpoint (negotiated ATT MTU: `517`):
 
 | Service UUID | Handle Range | Notes |
 |---|---|---|

@@ -1,15 +1,44 @@
-# Rust build artifacts
+# Rust build & release artifacts
 /target/
+/dist/
 **/*.rs.bk
+*.tar.gz
+*.tgz
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.msi
+*.exe
 
-# Raw Bluetooth captures & Android bugreports (large & may contain personal data)
+# Raw Bluetooth captures, Android bugreports, & RE dumps (large / contain personal data)
 /captures/
 *.zip
 *.log
+*.btsnoop
+*.snoop
+*.pcap
+*.pcapng
+*.apk
+*.dex
+bugreport*
+logcat*.txt
+parsed.txt
 
-# OS / editor noise
+# Secrets, local config, & scratch files
+.env
+.env.*
+/scratch/
+/tmp/
+*.bak
+*.tmp
+*~
+
+# OS & editor files
 .DS_Store
+Thumbs.db
 *.swp
 *.swo
 .vscode/
 .idea/
+.direnv/

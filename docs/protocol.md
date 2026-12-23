@@ -1,6 +1,6 @@
 # QCY MeloBuds Pro (HT08) Protocol Specification
 
-Captured from Xperia 10 V (`SOG11`, Android 15) running `com.qcymall.googleearphonesetup` against `QCY MeloBuds Pro` (`84:AC:60:BA:7C:BE` BR/EDR, `C4:AC:60:BA:7C:BF` BLE, chip ID `"WQ00"`, characteristic `0x0007` = `02 00 06 02 00 06`).
+Captured from Android 15 running `com.qcymall.googleearphonesetup` against `QCY MeloBuds Pro` (`BR/EDR` + `BLE`, chip ID `"WQ00"`, characteristic `0x0007` = `02 00 06 02 00 06`).
 
 ## Transport & GATT Layout
 

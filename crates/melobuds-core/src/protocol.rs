@@ -540,8 +540,8 @@ mod tests {
 
     #[test]
     fn decodes_name_reply() {
-        let mut p = b"Tasin's Melobuds Pro".to_vec();
+        let mut p = b"QCY MeloBuds Pro".to_vec();
         p.resize(32, 0);
-        assert_eq!(decode_name_reply(&p), "Tasin's Melobuds Pro");
+        assert_eq!(decode_name_reply(&p), "QCY MeloBuds Pro");
     }
 }
