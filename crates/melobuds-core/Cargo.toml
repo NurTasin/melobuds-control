@@ -1,0 +1,16 @@
+[package]
+name = "melobuds-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+btleplug.workspace = true
+dirs.workspace = true
+futures.workspace = true
+indexmap.workspace = true
+serde.workspace = true
+serde_yaml_ng.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+uuid.workspace = true

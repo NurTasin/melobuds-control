@@ -1,0 +1,27 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/melobuds-core",
+    "crates/melobuds-cli",
+    "crates/melobuds-gui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+melobuds-core = { path = "crates/melobuds-core" }
+anyhow = "1"
+btleplug = "0.13"
+clap = { version = "4", features = ["derive"] }
+dirs = "6"
+futures = "0.3"
+iced = { version = "0.14", features = ["tokio", "svg"] }
+indexmap = { version = "2", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_yaml_ng = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "process"] }
+uuid = { version = "1", features = ["serde"] }

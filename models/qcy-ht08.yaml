@@ -1,0 +1,252 @@
+# QCY MeloBuds Pro (HT08) model definition
+# Verified from Android 15 HCI snoop captures (firmware 2.0.6, chip WQ00).
+id: qcy-ht08
+name: QCY MeloBuds Pro
+vendor: QCY
+model_code: HT08
+chip_id: WQ00
+
+match:
+  # BLE manufacturer company IDs advertised by QCY earbuds
+  manufacturer_ids:
+    - 0x521C
+    - 0x522C
+    - 0x05D6
+  # Optional fallback name prefixes (also matches any device exposing gatt.service)
+  name_prefixes:
+    - QCY MeloBuds Pro
+    - QCY-HT08
+
+gatt:
+  # Always scope characteristic lookup to this service (0x7033 also exposes 0x1001/0x1002)
+  service: "0000a001-0000-1000-8000-00805f9b34fb"
+  tx: "00001001-0000-1000-8000-00805f9b34fb"
+  rx: "00001002-0000-1000-8000-00805f9b34fb"
+  battery: "00000008-0000-1000-8000-00805f9b34fb"
+  firmware: "00000007-0000-1000-8000-00805f9b34fb"
+  keymap: "0000000d-0000-1000-8000-00805f9b34fb"
+
+protocol:
+  header: 0xFF
+  query_cmd: 0xFE
+
+commands:
+  anc: 0x17
+  eq: 0x22
+  rename: 0x18
+  chip_id: 0x19
+  battery_poll_cmd: 0x14
+
+features:
+  rename:
+    cmd: 0x18
+    max_bytes: 32
+  find_headset:
+    mode: a2dp_volume_ramp
+  toggles:
+    wear_detection:
+      label: Wear Detection
+      description: Auto-pause when you remove an earbud
+      cmd: 0x2C
+      on_value: 0x01
+      off_value: 0x00
+      # HT08 sends [enabled, 0x01, 0x01] on set, replies with 4 bytes
+      extra_bytes: [0x01, 0x01]
+      reboots: false
+      exclusive_with: []
+    game_mode:
+      label: Game Mode
+      description: Lower audio latency for gaming and video
+      cmd: 0x09
+      on_value: 0x01
+      off_value: 0x02
+      extra_bytes: []
+      reboots: false
+      exclusive_with: []
+    sleep_mode:
+      label: Sleep Mode
+      description: Disable touch controls to prevent accidental taps
+      cmd: 0x10
+      on_value: 0x01
+      off_value: 0x02
+      extra_bytes: []
+      reboots: false
+      exclusive_with: []
+    ldac:
+      label: LDAC Codec
+      description: High-bitrate audio (reboots buds; disables Dual Device)
+      cmd: 0x23
+      on_value: 0x01
+      off_value: 0x02
+      extra_bytes: []
+      reboots: true
+      exclusive_with: [dual_device]
+    dual_device:
+      label: Dual Device Connection
+      description: Stay connected to two devices at once (reboots buds; disables LDAC)
+      cmd: 0x24
+      on_value: 0x01
+      off_value: 0x02
+      extra_bytes: []
+      reboots: true
+      exclusive_with: [ldac]
+
+anc_modes:
+  - id: normal
+    label: Normal
+    group: off
+    mode: 0x02
+    submode: 0x00
+    levels: [0]
+    default_level: 0
+    level_labels: []
+
+  - id: adaptive
+    label: Adaptive
+    group: anc
+    mode: 0x01
+    submode: 0x05
+    levels: [0]
+    default_level: 0
+    level_labels: []
+
+  - id: indoor
+    label: Indoor
+    group: anc
+    mode: 0x01
+    submode: 0x01
+    levels: [0, 1, 2]
+    default_level: 1
+    level_labels: ["Light", "Balanced", "Deep"]
+
+  - id: commuting
+    label: Commuting
+    group: anc
+    mode: 0x01
+    submode: 0x02
+    levels: [0, 1, 2]
+    default_level: 1
+    level_labels: ["Light", "Balanced", "Deep"]
+
+  - id: noisy
+    label: Noisy
+    group: anc
+    mode: 0x01
+    submode: 0x03
+    levels: [0, 1, 2]
+    default_level: 1
+    level_labels: ["Light", "Balanced", "Deep"]
+
+  - id: anti_wind
+    label: Anti-Wind
+    group: anc
+    mode: 0x01
+    submode: 0x04
+    levels: [0]
+    default_level: 0
+    level_labels: []
+
+  - id: transparency
+    label: Transparency
+    group: transparency
+    mode: 0x03
+    submode: 0x01
+    # Levels 0x02, 0x04, 0x05 observed; 1..=6 matches the QCY app slider
+    levels: [1, 2, 3, 4, 5, 6]
+    default_level: 3
+    level_labels: ["1", "2", "3", "4", "5", "6"]
+
+eq:
+  total_slots: 20
+  custom_preview_id: 0x80
+  custom_save_id: 0x81
+  custom_frequencies: [250, 500, 1000, 2000, 4000, 8000, 16000]
+  custom_gain_min_db: -10.0
+  custom_gain_max_db: 10.0
+  custom_q: 1.0
+  custom_filter_type: 0xFF
+  custom_base_preset_id: 0x01
+  presets:
+    - id: 0x01
+      key: normal
+      name: Normal
+      spatial: false
+      bands:
+        - { freq: 30, gain_db: 0.0, q: 0.70, filter_type: 0x04 }
+        - { freq: 220, gain_db: -8.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 900, gain_db: -2.0, q: 1.50, filter_type: 0x00 }
+        - { freq: 2800, gain_db: 4.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 12000, gain_db: 3.0, q: 0.80, filter_type: 0x00 }
+        - { freq: 5300, gain_db: -3.0, q: 2.00, filter_type: 0x00 }
+
+    - id: 0x02
+      key: pop
+      name: Pop
+      spatial: false
+      bands:
+        - { freq: 30, gain_db: 0.0, q: 0.40, filter_type: 0x04 }
+        - { freq: 220, gain_db: -8.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 2800, gain_db: 3.5, q: 1.00, filter_type: 0x00 }
+        - { freq: 12000, gain_db: 3.0, q: 0.80, filter_type: 0x00 }
+        - { freq: 5300, gain_db: -3.0, q: 2.00, filter_type: 0x00 }
+        - { freq: 60, gain_db: -3.0, q: 0.50, filter_type: 0x00 }
+
+    - id: 0x03
+      key: heavy_bass
+      name: Heavy Bass
+      spatial: false
+      bands:
+        - { freq: 30, gain_db: 0.0, q: 0.70, filter_type: 0x04 }
+        - { freq: 220, gain_db: -8.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 2800, gain_db: 1.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 12000, gain_db: 8.0, q: 0.80, filter_type: 0x00 }
+        - { freq: 5300, gain_db: -5.0, q: 2.00, filter_type: 0x00 }
+        - { freq: 60, gain_db: 5.0, q: 0.60, filter_type: 0x00 }
+
+    - id: 0x04
+      key: rock
+      name: Rock
+      spatial: false
+      bands:
+        - { freq: 30, gain_db: 0.0, q: 0.70, filter_type: 0x04 }
+        - { freq: 220, gain_db: -10.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 2800, gain_db: 2.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 12000, gain_db: 3.0, q: 0.80, filter_type: 0x00 }
+        - { freq: 5300, gain_db: -1.0, q: 2.00, filter_type: 0x00 }
+        - { freq: 60, gain_db: 3.0, q: 0.60, filter_type: 0x00 }
+
+    - id: 0x05
+      key: soft
+      name: Soft
+      spatial: false
+      bands:
+        - { freq: 30, gain_db: 0.0, q: 0.40, filter_type: 0x04 }
+        - { freq: 220, gain_db: -8.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 2800, gain_db: 1.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 12000, gain_db: 1.0, q: 0.80, filter_type: 0x00 }
+        - { freq: 5300, gain_db: -3.0, q: 2.00, filter_type: 0x00 }
+        - { freq: 60, gain_db: -2.0, q: 0.50, filter_type: 0x00 }
+
+    - id: 0x06
+      key: classic
+      name: Classic
+      spatial: false
+      bands:
+        - { freq: 30, gain_db: 0.0, q: 0.70, filter_type: 0x04 }
+        - { freq: 220, gain_db: -5.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 2800, gain_db: 1.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 12000, gain_db: 1.0, q: 0.80, filter_type: 0x00 }
+        - { freq: 5300, gain_db: -5.0, q: 2.00, filter_type: 0x00 }
+        - { freq: 60, gain_db: 2.0, q: 0.60, filter_type: 0x00 }
+
+    - id: 0x0A
+      key: spatial
+      name: Spatial Sound
+      spatial: true
+      bands:
+        - { freq: 30, gain_db: 0.0, q: 0.70, filter_type: 0x04 }
+        - { freq: 220, gain_db: -8.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 900, gain_db: -2.0, q: 1.50, filter_type: 0x00 }
+        - { freq: 2800, gain_db: 4.0, q: 1.00, filter_type: 0x00 }
+        - { freq: 12000, gain_db: 3.0, q: 0.80, filter_type: 0x00 }
+        - { freq: 5300, gain_db: -3.0, q: 2.00, filter_type: 0x00 }
