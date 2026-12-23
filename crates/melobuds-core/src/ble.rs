@@ -50,6 +50,15 @@ pub struct EarbudsClient {
     notif_task: Mutex<Option<tokio::task::JoinHandle<()>>>,
 }
 
+impl std::fmt::Debug for EarbudsClient {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EarbudsClient")
+            .field("model_id", &self.model.id)
+            .field("address", &self.peripheral.address().to_string())
+            .finish()
+    }
+}
+
 impl EarbudsClient {
     /// Scans for matching earbuds and returns candidates along with their matched model ID.
     pub async fn scan(registry: &ModelRegistry, timeout: Duration) -> Result<Vec<DiscoveredDevice>> {
