@@ -1,4 +1,4 @@
-use iced::widget::{button, container};
+use iced::widget::{button, container, pick_list, slider, text_input, toggler};
 use iced::{Border, Color, Shadow, Theme, Vector};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -214,5 +214,171 @@ pub fn ghost_button(p: Palette, status: button::Status) -> button::Style {
             radius: 10.0.into(),
         },
         ..Default::default()
+    }
+}
+
+pub fn hero_card_style(p: Palette) -> container::Style {
+    container::Style {
+        background: Some(p.card.into()),
+        text_color: Some(p.text),
+        border: Border {
+            color: p.card_border,
+            width: 1.0,
+            radius: 22.0.into(),
+        },
+        shadow: Shadow {
+            color: p.shadow,
+            offset: Vector::new(0.0, 8.0),
+            blur_radius: 26.0,
+        },
+        ..Default::default()
+    }
+}
+
+pub fn segmented_bar_style(p: Palette) -> container::Style {
+    container::Style {
+        background: Some(p.surface_alt.into()),
+        border: Border {
+            color: p.card_border,
+            width: 1.0,
+            radius: 12.0.into(),
+        },
+        ..Default::default()
+    }
+}
+
+pub fn segment_button(p: Palette, active: bool, status: button::Status) -> button::Style {
+    let bg = if active {
+        p.card
+    } else if matches!(status, button::Status::Hovered | button::Status::Pressed) {
+        Color {
+            a: 0.45,
+            ..p.card
+        }
+    } else {
+        Color::TRANSPARENT
+    };
+    let text_color = if active { p.accent } else { p.text_muted };
+    button::Style {
+        background: Some(bg.into()),
+        text_color,
+        border: Border {
+            color: if active {
+                p.card_border
+            } else {
+                Color::TRANSPARENT
+            },
+            width: if active { 1.0 } else { 0.0 },
+            radius: 9.0.into(),
+        },
+        shadow: if active {
+            Shadow {
+                color: p.shadow,
+                offset: Vector::new(0.0, 2.0),
+                blur_radius: 6.0,
+            }
+        } else {
+            Shadow::default()
+        },
+        ..Default::default()
+    }
+}
+
+pub fn meta_chip_style(p: Palette) -> container::Style {
+    container::Style {
+        background: Some(p.surface_alt.into()),
+        text_color: Some(p.text_muted),
+        border: Border {
+            color: p.card_border,
+            width: 1.0,
+            radius: 8.0.into(),
+        },
+        ..Default::default()
+    }
+}
+
+pub fn toggler_style(p: Palette, status: toggler::Status) -> toggler::Style {
+    let (bg, fg) = match status {
+        toggler::Status::Active { is_toggled: true }
+        | toggler::Status::Hovered { is_toggled: true } => (p.accent, Color::WHITE),
+        toggler::Status::Active { is_toggled: false } => (p.surface_hover, p.text_muted),
+        toggler::Status::Hovered { is_toggled: false } => (p.surface_hover, p.text),
+        toggler::Status::Disabled { is_toggled: true } => (p.accent_soft, p.text_muted),
+        toggler::Status::Disabled { is_toggled: false } => (p.surface_alt, p.text_muted),
+    };
+    toggler::Style {
+        background: bg.into(),
+        background_border_width: 1.0,
+        background_border_color: p.card_border,
+        foreground: fg.into(),
+        foreground_border_width: 0.0,
+        foreground_border_color: Color::TRANSPARENT,
+        border_radius: Some(999.0.into()),
+        padding_ratio: 0.14,
+        text_color: None,
+    }
+}
+
+pub fn slider_style(p: Palette, status: slider::Status) -> slider::Style {
+    let handle_bg = match status {
+        slider::Status::Hovered | slider::Status::Dragged => Color::WHITE,
+        slider::Status::Active => p.accent,
+    };
+    slider::Style {
+        rail: slider::Rail {
+            backgrounds: (p.accent.into(), p.surface_hover.into()),
+            width: 4.5,
+            border: Border {
+                radius: 999.0.into(),
+                ..Default::default()
+            },
+        },
+        handle: slider::Handle {
+            shape: slider::HandleShape::Circle { radius: 7.5 },
+            background: handle_bg.into(),
+            border_width: 2.0,
+            border_color: p.accent,
+        },
+    }
+}
+
+pub fn input_style(p: Palette, status: text_input::Status) -> text_input::Style {
+    let border_color = match status {
+        text_input::Status::Focused { .. } => p.accent,
+        text_input::Status::Hovered => Color {
+            a: 0.35,
+            ..p.accent
+        },
+        _ => p.card_border,
+    };
+    text_input::Style {
+        background: p.surface_alt.into(),
+        border: Border {
+            color: border_color,
+            width: 1.0,
+            radius: 10.0.into(),
+        },
+        icon: p.text_muted,
+        placeholder: p.text_muted,
+        value: p.text,
+        selection: p.accent_soft,
+    }
+}
+
+pub fn pick_list_style(p: Palette, status: pick_list::Status) -> pick_list::Style {
+    let border_color = match status {
+        pick_list::Status::Hovered | pick_list::Status::Opened { .. } => p.accent,
+        pick_list::Status::Active => p.card_border,
+    };
+    pick_list::Style {
+        text_color: p.text,
+        placeholder_color: p.text_muted,
+        handle_color: p.text_muted,
+        background: p.surface_alt.into(),
+        border: Border {
+            color: border_color,
+            width: 1.0,
+            radius: 10.0.into(),
+        },
     }
 }

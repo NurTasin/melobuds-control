@@ -18,7 +18,7 @@ btleplug = "0.13"
 clap = { version = "4", features = ["derive"] }
 dirs = "6"
 futures = "0.3"
-iced = { version = "0.14", features = ["tokio", "svg"] }
+iced = { version = "0.14", features = ["tokio", "svg", "canvas"] }
 indexmap = { version = "2", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 serde_yaml_ng = "0.10"
