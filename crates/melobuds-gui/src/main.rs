@@ -8,7 +8,7 @@ use iced::widget::{
     Space, button, column, container, pick_list, row, rule, scrollable, slider, svg, text,
     text_input, toggler,
 };
-use iced::{Alignment, Element, Length, Task, Theme};
+use iced::{Alignment, Element, Length, Subscription, Task, Theme};
 use melobuds_core::{AncGroup, DeviceState, EarbudsClient, ModelRegistry, ModelSpec};
 
 use theme::AppTheme;
@@ -20,6 +20,7 @@ fn main() -> iced::Result {
     iced::application(App::new, App::update, App::view)
         .title("MeloBuds Control")
         .theme(App::theme)
+        .subscription(App::subscription)
         .window_size((920.0, 820.0))
         .run()
 }
@@ -35,6 +36,7 @@ enum ConnStatus {
 #[derive(Debug, Clone)]
 enum Message {
     ToggleTheme,
+    Tick,
     SelectModel(String),
     ConnectPressed,
     Connected(Result<(Arc<EarbudsClient>, DeviceState, String), String>),
@@ -67,6 +69,8 @@ struct App {
     model_ids: Vec<String>,
     selected_model_id: String,
     conn_status: ConnStatus,
+    anim_phase: f32,
+    conn_error: Option<String>,
     client: Option<Arc<EarbudsClient>>,
     device_address: Option<String>,
     state: DeviceState,
@@ -79,6 +83,29 @@ struct App {
 }
 
 impl App {
+    fn connect_task(registry: ModelRegistry, selected_model_id: String) -> Task<Message> {
+        let model_id = if selected_model_id.is_empty() {
+            None
+        } else {
+            Some(selected_model_id)
+        };
+        Task::perform(
+            async move {
+                let client = EarbudsClient::scan_and_connect(
+                    &registry,
+                    model_id.as_deref(),
+                    Duration::from_secs(10),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+                let st = client.state().await;
+                let addr = client.address();
+                Ok((Arc::new(client), st, addr))
+            },
+            Message::Connected,
+        )
+    }
+
     fn new() -> (Self, Task<Message>) {
         let registry = ModelRegistry::load_default();
         let model_ids: Vec<String> = registry.all().map(|m| m.id.clone()).collect();
@@ -97,13 +124,17 @@ impl App {
             .map(DeviceState::for_model)
             .unwrap_or_default();
 
+        let initial_task = Self::connect_task(registry.clone(), selected_model_id.clone());
+
         (
             Self {
                 theme: AppTheme::Dark,
                 registry,
                 model_ids,
                 selected_model_id,
-                conn_status: ConnStatus::Disconnected,
+                conn_status: ConnStatus::Connecting,
+                anim_phase: 0.0,
+                conn_error: None,
                 client: None,
                 device_address: None,
                 state,
@@ -114,8 +145,19 @@ impl App {
                 earbud_left: svg::Handle::from_memory(EARBUD_LEFT_SVG),
                 earbud_right: svg::Handle::from_memory(EARBUD_RIGHT_SVG),
             },
-            Task::none(),
+            initial_task,
         )
+    }
+
+    fn subscription(&self) -> Subscription<Message> {
+        if matches!(
+            self.conn_status,
+            ConnStatus::Connecting | ConnStatus::Reconnecting
+        ) {
+            iced::time::every(Duration::from_millis(16)).map(|_| Message::Tick)
+        } else {
+            Subscription::none()
+        }
     }
 
     fn theme(&self) -> Theme {
@@ -151,6 +193,10 @@ impl App {
                 self.theme = self.theme.toggle();
                 Task::none()
             }
+            Message::Tick => {
+                self.anim_phase += 0.016;
+                Task::none()
+            }
             Message::SelectModel(id) => {
                 self.selected_model_id = id;
                 if let Some(m) = self.registry.get(&self.selected_model_id).cloned() {
@@ -168,48 +214,32 @@ impl App {
             }
             Message::ConnectPressed => {
                 self.conn_status = ConnStatus::Connecting;
-                self.toast = Some(("Scanning for earbuds...".into(), false));
-                let registry = self.registry.clone();
-                let model_id = if self.selected_model_id.is_empty() {
-                    None
-                } else {
-                    Some(self.selected_model_id.clone())
-                };
-                Task::perform(
-                    async move {
-                        let client = EarbudsClient::scan_and_connect(
-                            &registry,
-                            model_id.as_deref(),
-                            Duration::from_secs(10),
-                        )
-                        .await
-                        .map_err(|e| e.to_string())?;
-                        let st = client.state().await;
-                        let addr = client.address();
-                        Ok((Arc::new(client), st, addr))
-                    },
-                    Message::Connected,
-                )
+                self.conn_error = None;
+                self.anim_phase = 0.0;
+                self.toast = None;
+                Self::connect_task(self.registry.clone(), self.selected_model_id.clone())
             }
             Message::Connected(Ok((client, st, addr))) => {
                 self.selected_model_id = client.model().id.clone();
                 self.conn_status = ConnStatus::Connected;
+                self.conn_error = None;
                 self.device_address = Some(addr);
                 self.client = Some(client);
                 self.sync_from_state(st);
-                self.toast = Some(("Connected".into(), false));
+                self.toast = None;
                 Task::none()
             }
             Message::Connected(Err(err)) => {
                 self.conn_status = ConnStatus::Disconnected;
+                self.conn_error = Some(err);
                 self.client = None;
                 self.device_address = None;
-                self.toast = Some((err, true));
                 Task::none()
             }
             Message::DisconnectPressed => {
                 if let Some(client) = self.client.take() {
                     self.conn_status = ConnStatus::Disconnected;
+                    self.conn_error = None;
                     self.device_address = None;
                     return Task::perform(
                         async move {
@@ -222,7 +252,7 @@ impl App {
             }
             Message::Disconnected => {
                 self.conn_status = ConnStatus::Disconnected;
-                self.toast = Some(("Disconnected".into(), false));
+                self.conn_error = None;
                 Task::none()
             }
             Message::RefreshPressed => {
@@ -459,9 +489,11 @@ impl App {
 
     fn view(&self) -> Element<'_, Message> {
         let p = self.theme.palette();
-        let connected = matches!(self.conn_status, ConnStatus::Connected);
+        if !matches!(self.conn_status, ConnStatus::Connected) {
+            return self.view_connecting_screen(p);
+        }
 
-        let hero = self.view_hero_card(p, connected);
+        let hero = self.view_hero_card(p, true);
         let anc = self.view_anc_card(p);
         let eq = self.view_eq_card(p);
         let toggles = self.view_toggles_card(p);
@@ -500,6 +532,54 @@ impl App {
         .height(Length::Fill)
         .style(move |_| theme::page_bg(p))
         .into()
+    }
+
+    /// Minimal full-screen connecting / retry view with jumping circle animation.
+    fn view_connecting_screen(&self, p: theme::Palette) -> Element<'_, Message> {
+        let is_connecting = matches!(
+            self.conn_status,
+            ConnStatus::Connecting | ConnStatus::Reconnecting
+        );
+
+        let top_bar = row![
+            Space::new().width(Length::Fill),
+            button(text(self.theme.label()).size(12))
+                .padding([6, 13])
+                .style(move |_, s| theme::ghost_button(p, s))
+                .on_press(Message::ToggleTheme),
+        ]
+        .padding(20)
+        .width(Length::Fill);
+
+        let mut center_col = column![widgets::jumping_circle(self.anim_phase, is_connecting, p)]
+            .spacing(18)
+            .align_x(Alignment::Center);
+
+        if is_connecting {
+            center_col = center_col.push(text("Connecting...").size(20).color(p.text));
+        } else {
+            center_col = center_col.push(
+                button(text("Try again").size(14))
+                    .padding([10, 26])
+                    .style(move |_, s| theme::primary_button(p, s))
+                    .on_press(Message::ConnectPressed),
+            );
+            if let Some(err) = &self.conn_error {
+                center_col = center_col.push(text(err).size(12).color(p.text_muted));
+            }
+        }
+
+        let center_area = container(center_col)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .center_x(Length::Fill)
+            .center_y(Length::Fill);
+
+        container(column![top_bar, center_area].width(Length::Fill).height(Length::Fill))
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .style(move |_| theme::page_bg(p))
+            .into()
     }
 
     /// Unified modern hero card: device details + actions + Left/Right earbuds inside

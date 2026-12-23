@@ -260,3 +260,108 @@ pub fn case_battery_pill<'a, Message: 'a>(
     .style(move |_| theme::subcard_style(palette))
     .into()
 }
+
+/// Smooth jumping-circle animation shown on the connecting screen.
+pub struct JumpingCircle {
+    pub phase: f32, // seconds elapsed
+    pub color: Color,
+    pub shadow_color: Color,
+    pub animate: bool,
+}
+
+impl<Message> canvas::Program<Message> for JumpingCircle {
+    type State = ();
+
+    fn draw(
+        &self,
+        _state: &Self::State,
+        renderer: &Renderer,
+        _theme: &Theme,
+        bounds: Rectangle,
+        _cursor: mouse::Cursor,
+    ) -> Vec<Geometry> {
+        let mut frame = Frame::new(renderer, bounds.size());
+        let cx = bounds.width / 2.0;
+        let floor_y = bounds.height - 20.0;
+        let base_r = 20.0;
+
+        // Parabolic bounce curve (0.0 at floor -> 1.0 at peak)
+        let cycle = if self.animate {
+            (self.phase * 1.6) % 1.0
+        } else {
+            0.0
+        };
+        let norm = 2.0 * cycle - 1.0; // -1..1
+        let height = (1.0 - norm * norm).max(0.0); // smooth gravity parabola
+        let jump_px = 46.0;
+        let y = floor_y - base_r - height * jump_px;
+
+        // Subtle squash right near the ground impact
+        let impact = if self.animate && height < 0.12 {
+            1.0 - height / 0.12
+        } else {
+            0.0
+        };
+        let rx = base_r * (1.0 + 0.16 * impact);
+        let ry = base_r * (1.0 - 0.16 * impact);
+
+        // Soft floor shadow shrinks and fades as the circle jumps higher
+        let shadow_w = (base_r * (1.15 - 0.55 * height)).max(6.0);
+        let shadow_alpha = if self.animate {
+            0.22 * (1.0 - 0.65 * height)
+        } else {
+            0.16
+        };
+        let shadow_path = ellipse_path(Point::new(cx, floor_y + 2.0), shadow_w, 4.5);
+        frame.fill(&shadow_path, Color { a: shadow_alpha, ..self.shadow_color });
+
+        // Jumping circle with slight vertical squash on bounce
+        let body = ellipse_path(Point::new(cx, y), rx, ry);
+        frame.fill(&body, self.color);
+
+        // Soft glossy highlight inside the circle
+        let highlight = Path::circle(
+            Point::new(cx - rx * 0.28, y - ry * 0.3),
+            (ry * 0.22).max(2.0),
+        );
+        frame.fill(&highlight, Color::from_rgba(1.0, 1.0, 1.0, 0.35));
+
+        vec![frame.into_geometry()]
+    }
+}
+
+fn ellipse_path(center: Point, rx: f32, ry: f32) -> Path {
+    let steps = 48usize;
+    let mut builder = canvas::path::Builder::new();
+    for i in 0..=steps {
+        let angle = (i as f32 / steps as f32) * TAU;
+        let pt = Point::new(center.x + rx * angle.cos(), center.y + ry * angle.sin());
+        if i == 0 {
+            builder.move_to(pt);
+        } else {
+            builder.line_to(pt);
+        }
+    }
+    builder.close();
+    builder.build()
+}
+
+pub fn jumping_circle<'a, Message: 'a>(
+    phase: f32,
+    animate: bool,
+    palette: Palette,
+) -> Element<'a, Message> {
+    Canvas::new(JumpingCircle {
+        phase,
+        color: if animate {
+            palette.accent
+        } else {
+            palette.text_muted
+        },
+        shadow_color: Color::BLACK,
+        animate,
+    })
+    .width(Length::Fixed(120.0))
+    .height(Length::Fixed(104.0))
+    .into()
+}
