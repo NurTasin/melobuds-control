@@ -1,0 +1,15 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Raw Bluetooth captures & Android bugreports (large & may contain personal data)
+/captures/
+*.zip
+*.log
+
+# OS / editor noise
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
