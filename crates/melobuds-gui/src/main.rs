@@ -690,8 +690,8 @@ impl App {
 
         let buds_section = container(buds_row)
             .width(Length::FillPortion(5))
-            .center_x(Length::Fill)
-            .center_y(Length::Fill);
+            .align_x(Alignment::Center)
+            .align_y(Alignment::Center);
 
         let main_row = row![details_col, buds_section]
             .spacing(24)

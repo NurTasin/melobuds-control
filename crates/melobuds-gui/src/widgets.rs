@@ -50,7 +50,9 @@ impl<Message> canvas::Program<Message> for BatteryRing {
     ) -> Vec<Geometry> {
         let mut frame = Frame::new(renderer, bounds.size());
         let center = Point::new(bounds.width / 2.0, bounds.height / 2.0);
-        let radius = (bounds.width.min(bounds.height) - self.stroke_width * 2.0) / 2.0 - 2.0;
+        // Leave room for the outer glow halo so the ring never clips at canvas edges.
+        let glow_extra = 5.0;
+        let radius = (bounds.width.min(bounds.height) - (self.stroke_width + glow_extra)) / 2.0 - 1.5;
 
         // Soft inner disc behind the earbud artwork
         let disc = Path::circle(center, (radius - self.stroke_width * 0.65).max(1.0));
@@ -152,15 +154,15 @@ pub fn earbud_ring<'a, Message: 'a>(
             .width(Length::Fixed(82.0))
             .height(Length::Fixed(82.0)),
     )
-    .width(Length::Fixed(ring_size))
-    .height(Length::Fixed(ring_size))
-    .center_x(Length::Fill)
-    .center_y(Length::Fill);
+    .center_x(Length::Fixed(ring_size))
+    .center_y(Length::Fixed(ring_size));
 
     let badge_color = percent.map(battery_color).unwrap_or(palette.text_muted);
     let pct_text = percent.map(|v| format!("{v}%")).unwrap_or_else(|| "—".into());
 
-    let graphic = stack![ring, bud];
+    let graphic = container(stack![ring, bud])
+        .width(Length::Fixed(ring_size))
+        .height(Length::Fixed(ring_size));
 
     column![
         graphic,
@@ -189,7 +191,7 @@ pub fn case_battery_pill<'a, Message: 'a>(
     palette: Palette,
 ) -> Element<'a, Message> {
     let color = percent.map(battery_color).unwrap_or(palette.text_muted);
-    let size = 34.0;
+    let size = 42.0;
     let mini_ring = Canvas::new(BatteryRing {
         percent,
         track_color: palette.card_border,
@@ -201,11 +203,9 @@ pub fn case_battery_pill<'a, Message: 'a>(
     .height(Length::Fixed(size));
 
     let pct_text = percent.map(|v| format!("{v}%")).unwrap_or_else(|| "—".into());
-    let dot = container(text(pct_text).size(9).color(color))
-        .width(Length::Fixed(size))
-        .height(Length::Fixed(size))
-        .center_x(Length::Fill)
-        .center_y(Length::Fill);
+    let dot = container(text(pct_text).size(10).color(color))
+        .center_x(Length::Fixed(size))
+        .center_y(Length::Fixed(size));
 
     container(
         row![
