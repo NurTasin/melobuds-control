@@ -19,6 +19,14 @@ const APP_ICON_RGBA: &[u8] = include_bytes!("../assets/icon_64.rgba");
 
 fn main() -> iced::Result {
     let icon = window::icon::from_rgba(APP_ICON_RGBA.to_vec(), 64, 64).ok();
+    #[cfg(target_os = "linux")]
+    let platform_specific = window::settings::PlatformSpecific {
+        application_id: "melobuds-control".to_string(),
+        ..Default::default()
+    };
+    #[cfg(not(target_os = "linux"))]
+    let platform_specific = window::settings::PlatformSpecific::default();
+
     iced::application(App::new, App::update, App::view)
         .title("MeloBuds Control")
         .theme(App::theme)
@@ -26,6 +34,7 @@ fn main() -> iced::Result {
         .window(window::Settings {
             size: Size::new(920.0, 820.0),
             icon,
+            platform_specific,
             ..Default::default()
         })
         .run()

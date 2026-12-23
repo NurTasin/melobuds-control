@@ -161,7 +161,7 @@ Terminal=false
 Categories=AudioVideo;Audio;
 Keywords=QCY;MeloBuds;HT08;Earbuds;Headphones;ANC;Transparency;EQ;LDAC;Bluetooth;
 StartupNotify=true
-StartupWMClass=melobuds-gui
+StartupWMClass=melobuds-control
 EOF
         chmod 644 "$desktop_dst"
     fi
