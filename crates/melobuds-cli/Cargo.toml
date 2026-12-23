@@ -1,0 +1,15 @@
+[package]
+name = "melobuds-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "melobuds"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+melobuds-core.workspace = true
+tokio.workspace = true
