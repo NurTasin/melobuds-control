@@ -35,6 +35,7 @@ pub struct BatteryRing {
     pub inner_fill: Color,
     pub muted_color: Color,
     pub stroke_width: f32,
+    pub clockwise: bool,
 }
 
 impl<Message> canvas::Program<Message> for BatteryRing {
@@ -67,20 +68,24 @@ impl<Message> canvas::Program<Message> for BatteryRing {
                 .with_width(self.stroke_width),
         );
 
-        // Foreground progress arc (clockwise from 12 o'clock)
+        // Foreground progress arc from 12 o'clock (clockwise for right/case, mirrored for left)
         if let Some(pct) = self.percent {
             let color = battery_color(pct);
             let frac = (pct.min(100) as f32) / 100.0;
             if frac > 0.0 {
-                let start = -FRAC_PI_2;
                 let sweep = frac * TAU;
+                let (start, end) = if self.clockwise {
+                    (-FRAC_PI_2, -FRAC_PI_2 + sweep)
+                } else {
+                    (-FRAC_PI_2 - sweep, -FRAC_PI_2)
+                };
                 // Subtle outer halo glow
                 let mut glow_builder = canvas::path::Builder::new();
                 glow_builder.arc(canvas::path::Arc {
                     center,
                     radius,
                     start_angle: start.into(),
-                    end_angle: (start + sweep).into(),
+                    end_angle: end.into(),
                 });
                 let glow_path = glow_builder.build();
                 frame.stroke(
@@ -99,7 +104,7 @@ impl<Message> canvas::Program<Message> for BatteryRing {
                     center,
                     radius,
                     start_angle: start.into(),
-                    end_angle: (start + sweep).into(),
+                    end_angle: end.into(),
                 });
                 let arc_path = arc_builder.build();
                 frame.stroke(
@@ -136,6 +141,7 @@ pub fn earbud_ring<'a, Message: 'a>(
     side_label: &'static str,
     percent: Option<u8>,
     handle: svg::Handle,
+    clockwise: bool,
     palette: Palette,
 ) -> Element<'a, Message> {
     let ring_size = 132.0;
@@ -145,6 +151,7 @@ pub fn earbud_ring<'a, Message: 'a>(
         inner_fill: palette.surface_alt,
         muted_color: palette.text_muted,
         stroke_width: 7.0,
+        clockwise,
     })
     .width(Length::Fixed(ring_size))
     .height(Length::Fixed(ring_size));
@@ -198,6 +205,7 @@ pub fn case_battery_pill<'a, Message: 'a>(
         inner_fill: palette.card,
         muted_color: palette.text_muted,
         stroke_width: 3.5,
+        clockwise: true,
     })
     .width(Length::Fixed(size))
     .height(Length::Fixed(size));

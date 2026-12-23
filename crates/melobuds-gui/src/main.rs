@@ -675,6 +675,7 @@ impl App {
                 "Left Earbud",
                 bat.map(|b| b.left),
                 self.earbud_left.clone(),
+                false,
                 p,
             ),
             widgets::earbud_ring(
@@ -682,6 +683,7 @@ impl App {
                 "Right Earbud",
                 bat.map(|b| b.right),
                 self.earbud_right.clone(),
+                true,
                 p,
             ),
         ]
