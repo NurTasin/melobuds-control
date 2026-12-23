@@ -41,7 +41,7 @@ MeloBuds Control communicates directly with the earbuds over Bluetooth Low Energ
 
 ### One-line install from GitHub
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NurTasin/melobuds-control/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/NurTasin/melobuds-control/refs/heads/main/install.sh | bash
 ```
 If a prebuilt release tarball is available on GitHub Releases, it downloads that; otherwise it clones and builds from source with `cargo`.
 
@@ -86,7 +86,7 @@ This installs:
 ```bash
 ./uninstall.sh
 # or remotely:
-bash <(curl -fsSL https://raw.githubusercontent.com/NurTasin/melobuds-control/main/install.sh) --uninstall
+bash <(curl -fsSL https://raw.githubusercontent.com/NurTasin/melobuds-control/refs/heads/main/install.sh) --uninstall
 ```
 
 ## CLI Usage

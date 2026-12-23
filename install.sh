@@ -2,7 +2,7 @@
 # Installer for MeloBuds Control (Linux).
 #
 # Host this script on GitHub and run:
-#   curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/NurTasin/melobuds-control/refs/heads/main/install.sh | bash
 #
 # Options:
 #   --local               Build and install from the current repository directory
@@ -240,4 +240,4 @@ if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
 fi
 echo ""
 echo "To uninstall later:"
-echo "  bash <(curl -fsSL https://raw.githubusercontent.com/$REPO/$REF/install.sh) --uninstall"
+echo "  bash <(curl -fsSL https://raw.githubusercontent.com/$REPO/refs/heads/$REF/install.sh) --uninstall"
