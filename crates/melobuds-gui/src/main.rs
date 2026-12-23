@@ -662,13 +662,18 @@ impl App {
                     .unwrap_or_else(|| "Not connected".into())
             ),
             Space::new().height(6),
-            widgets::case_battery_pill(self.state.battery.map(|b| b.case), p),
+            widgets::case_battery_pill(
+                self.state.battery.map(|b| b.case),
+                matches!(self.theme, AppTheme::Dark),
+                p,
+            ),
         ]
         .spacing(8)
         .width(Length::FillPortion(5));
 
         // Left & Right earbuds with circular green->red battery rings (right side of hero card)
         let bat = self.state.battery;
+        let is_dark = matches!(self.theme, AppTheme::Dark);
         let buds_row = row![
             widgets::earbud_ring(
                 "L",
@@ -676,6 +681,7 @@ impl App {
                 bat.map(|b| b.left),
                 self.earbud_left.clone(),
                 false,
+                is_dark,
                 p,
             ),
             widgets::earbud_ring(
@@ -684,6 +690,7 @@ impl App {
                 bat.map(|b| b.right),
                 self.earbud_right.clone(),
                 true,
+                is_dark,
                 p,
             ),
         ]
